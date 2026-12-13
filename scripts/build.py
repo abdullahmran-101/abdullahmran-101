@@ -335,6 +335,23 @@ def banner(text, label):
 
 
 
+def lum(hx):
+    r, g, b = (int(hx[i:i + 2], 16) for i in (0, 2, 4))
+    return (.299 * r + .587 * g + .114 * b) / 255
+
+
+def badge(c, cx, y, name, slug, size=48):
+    """App-icon style: solid rounded square in the brand colour with a contrasting glyph."""
+    hx = BRAND[slug] if slug else MONO_COL.get(name, "79C0FF")
+    ink = BK if lum(hx) > .62 else WH
+    c.rect(cx - size / 2, y, size, size, col(hx), 12)
+    if slug: brand(c, slug, cx - 14, y + size / 2 - 14, 28, ink)
+    else:
+        t = MONO_MAP.get(name, name[:2]); sz = 22
+        while SERIF.width(t, sz) > size - 12 and sz > 9: sz -= 1
+        c.text(cx, y + size / 2 + sz * .3, t, sz, ink, SERIF, anchor="middle")
+
+
 def stack_card():
     BANDS = [SKILLS[0:3], SKILLS[3:6], SKILLS[6:9]]
     bh, top, pad = 112, 66, 44
@@ -362,10 +379,7 @@ def stack_card():
             for name, slug in items:
                 iw_ = max(84, MONO.width(name, 11.5) + 22)
                 cx = x + iw_ / 2
-                if slug: brand(sub, slug, cx - 22, y0 + 34, 44, col(BRAND[slug]))
-                else:
-                    cc = col(MONO_COL.get(name, "79C0FF"))
-                    monogram(sub, cx, y0 + 56, 23, MONO_MAP.get(name, name[:2]), cc, cc)
+                badge(sub, cx, y0 + 32, name, slug)
                 sub.text(cx, y0 + 100, name, 11.5, VAL, anchor="middle")
                 x += iw_
             x += 26
@@ -378,14 +392,74 @@ def stack_card():
     return c.render()
 
 
+ALL_PROJECTS = [("CareerOS AI", REPOS[0][4]), ("HealMatrix AI", REPOS[1][4]), ("Cheatify", REPOS[2][4]), ("AgentFlow AI", REPOS[3][4]), ("Research Forge AI", REPOS[4][4]),
+                ("VITA", None), ("IntelliFall AI", None), ("MalVision AI", None), ("Pocho AI", None), ("QuickByte AI", None), ("WhatsAgent AI", None),
+                ("Quantifier AI", None), ("FraudShield AI", None), ("Hygiene AI", None), ("Missing-Field Detection", None), ("Footfall Counter — YOLO11 + ByteTrack", FOOT[1])]
+
+
+def projects_card():
+    pad, colw = 44, (W - 88) / 2
+    rowh = 34
+    nrows = math.ceil(len(ALL_PROJECTS) / 2)
+    H = 110 + nrows * rowh + 30
+    c = C(W, H, "Projects: " + "; ".join(n_ for n_, _ in ALL_PROJECTS), bg=BG2)
+    c.frame(24, 14, W - 48, H - 28, LN, 14, 1, PN)
+    c.text(pad, 52, "$", SZ + 1, GRN); c.text(pad + 22, 52, "ls ~/projects", SZ + 1, WH)
+    c.blink(pad + 22 + MONO.width("ls ~/projects", SZ + 1) + 6, 40, ADV + 1, 16, TXT)
+    c.text(W - pad, 52, f"{len(ALL_PROJECTS)} projects · orange = repo linked below", SZ - 1, DOT, anchor="end")
+    c.rect(pad, 68, W - 2 * pad, 1, LN)
+    for i, (name, url) in enumerate(ALL_PROJECTS):
+        col_, row_ = i % 2, i // 2
+        x = pad + col_ * colw
+        y = 110 + row_ * rowh
+        m = c.mark()
+        c.text(x, y, f"{i+1:02d}", SZ + 1, DOT)
+        nm = name
+        sz = SZ + 3
+        while SERIF.width(nm, sz + 2) > colw - 60 and sz > 12: sz -= 1
+        c.text(x + 34, y, nm, sz + 2, KEY if url else WH, SERIF)
+        if url: c.text(x + colw - 24, y, "↗", SZ, VAL, MONO, anchor="end") if False else None
+        c.reveal(m, .3 + i * .12)
+    return c.render()
+
+
+PIPE = [("Ingest", "pandas", None, "Pandas · PostgreSQL"), ("Train", "pytorch", None, "PyTorch · LoRA · PEFT"), ("Retrieve", None, "Fa", "FAISS · pgvector · BM25"),
+        ("Evaluate", None, "Rg", "RAGAS · Langfuse"), ("Ship", "fastapi", None, "FastAPI · Docker · MLflow")]
+
+
+def pipeline_card():
+    H = 270
+    c = C(W, H, "How I build: Ingest with Pandas and PostgreSQL, Train with PyTorch, LoRA and PEFT, Retrieve with FAISS, pgvector and BM25, Evaluate with RAGAS and Langfuse, Ship with FastAPI, Docker and MLflow.", bg=BG2)
+    c.frame(24, 14, W - 48, H - 28, LN, 14, 1, PN)
+    w = c.text(44, 48, "- How I Build ", SZ + 1, WH)
+    rw = c.text(W - 44, 48, "notebook -> production", SZ - 1, DOT, anchor="end")
+    c.rect(44 + w + 2, 44, W - 88 - w - rw - 14, 1, DOT)
+    n_ = len(PIPE); gap = (W - 240) / (n_ - 1); y = 120
+    for i in range(n_ - 1):
+        x1, x2 = 120 + i * gap + 46, 120 + (i + 1) * gap - 46
+        c.line(x1, y, x2, y, LN, 2)
+        for k in range(2):
+            c.p.append(f'<circle cx="{x1:.1f}" cy="{y}" r="3.5" fill="{KEY}"><animate attributeName="cx" values="{x1:.1f};{x2:.1f}" dur="2.4s" begin="{i*.5 + k*1.2:.1f}s" repeatCount="indefinite"/></circle>')
+    for i, (title, slug, mono, stack) in enumerate(PIPE):
+        cx = 120 + i * gap
+        hx = BRAND[slug] if slug else {"Fa": "60A5FA", "Rg": "22D3EE"}[mono]
+        c.p.append(f'<circle cx="{cx:.1f}" cy="{y}" r="32" fill="none" stroke="{col(hx)}" stroke-width="2"><animate attributeName="r" values="32;42;32" dur="2.4s" begin="{i*.5:.1f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0;0.9" dur="2.4s" begin="{i*.5:.1f}s" repeatCount="indefinite"/></circle>')
+        if slug: badge(c, cx, y - 28, title, slug, 56)
+        else:
+            c.rect(cx - 28, y - 28, 56, 56, col(hx), 14); c.text(cx, y + 9, mono, 24, BK, SERIF, anchor="middle")
+        c.text(cx, y + 62, f"0{i+1} {title}".upper(), 12, KEY, track=.1, anchor="middle")
+        for k, ln in enumerate(wrap_label(stack, 11.5, gap - 10)):
+            c.text(cx, y + 84 + k * 16, ln, 11.5, VAL, anchor="middle")
+    return c.render()
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for f in OUT.glob("*.svg"): f.unlink()
-    cards = {"profile": profile(), "about": about(), "more": more(), "footfall": foot(), "contact": contact(),
+    cards = {"profile": profile(), "about": about(), "projects": projects_card(), "pipeline": pipeline_card(), "contact": contact(),
              "pill-linkedin": pill("LinkedIn", None, 190, "#0A66C2"), "pill-github": pill("GitHub", "github", 180, "#238636"), "pill-email": pill("Email", "gmail", 164, "#EA4335"),
-             "h-projects": banner("Projects", "Projects"), "h-analytics": banner("GitHub Analytics", "GitHub Analytics")}
+             "h-analytics": banner("GitHub Analytics", "GitHub Analytics")}
     cards["stack"] = stack_card()
-    for i in range(len(REPOS)): cards[f"repo-{i+1}"] = repo(i)
     for name, svg in cards.items():
         audit(svg, name); (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
     img = lambda name, alt, w=100: f'<img src="assets/{name}.svg" alt="{alt}" width="{w}%">'
@@ -399,9 +473,10 @@ def main():
          a(LI, '<img src="assets/pill-linkedin.svg" alt="LinkedIn" height="52">') + "&nbsp;&nbsp;" + a(f"https://github.com/{USER}", '<img src="assets/pill-github.svg" alt="GitHub" height="52">') + "&nbsp;&nbsp;"
          + a("mailto:abdullahmran96@gmail.com", '<img src="assets/pill-email.svg" alt="Email" height="52">'), "",
          img("about", "About Abdullah Imran"), "", img("stack", "Technical expertise: " + "; ".join(f"{t}: " + ", ".join(i for i, _ in it) for _, t, it in SKILLS)), ""]
-    L += [img("h-projects", "Projects"), ""]
-    for i, r in enumerate(REPOS): L += [a(r[4], img(f"repo-{i+1}", f"{r[0]}: {r[1]}")), ""]
-    L += [img("more", "More systems"), "", a(FOOT[1], img("footfall", FOOT[0])), "", img("h-analytics", "GitHub Analytics"), "",
+    L += [img("pipeline", "How I build: Ingest with Pandas and PostgreSQL, Train with PyTorch, LoRA and PEFT, Retrieve with FAISS, pgvector and BM25, Evaluate with RAGAS and Langfuse, Ship with FastAPI, Docker and MLflow."), "",
+          img("projects", "Projects: " + "; ".join(n_ for n_, _ in ALL_PROJECTS)), "",
+          " &nbsp;·&nbsp; ".join(f'<a href="{u}">{n_}</a>' for n_, u in ALL_PROJECTS if u), "",
+          img("h-analytics", "GitHub Analytics"), "",
           f'<img src="https://github-readme-stats.vercel.app/api?{q}&show_icons=true&{pal}" alt="GitHub stats for {USER}" width="49%">'
           f'<img src="https://github-readme-stats.vercel.app/api/top-langs/?{q}&layout=compact&{pal}" alt="Most used languages" width="49%">', "",
           f'<img src="https://streak-stats.demolab.com?user={USER}&background=0D1117&ring=F0883E&fire=F0883E&currStreakLabel=F0883E&currStreakNum=79C0FF&sideLabels=79C0FF&sideNums=79C0FF&dates=6E7681&stroke=30363D&border=30363D" alt="GitHub streak stats" width="98%">', "",

@@ -9,16 +9,19 @@ RAMP = " .:-=+*#%@"
 COLS, ROWS = 50, 33
 
 def from_photo(p):
+    from PIL import ImageFilter
     im = ImageOps.grayscale(Image.open(p))
-    im = im.resize((COLS * 4, ROWS * 4), Image.LANCZOS).resize((COLS, ROWS), Image.BOX)
+    w, h = im.size
+    im = im.crop((int(w * .03), 0, int(w * .97), int(h * .9)))
+    im = im.resize((COLS * 6, ROWS * 6), Image.LANCZOS)
+    im = im.filter(ImageFilter.UnsharpMask(radius=5, percent=260, threshold=1))
+    im = im.resize((COLS, ROWS), Image.BOX)
     lum = np.asarray(im, dtype=float) / 255
-    mask = lum < 0.9
+    mask = lum < 0.88
     ink = 1 - lum
-    sub = ink[mask]
-    lo, hi = np.percentile(sub, 3), np.percentile(sub, 97)
-    d = np.clip((ink - lo) / (hi - lo), 0, 1) ** 0.6
-    d[~mask] = 0
-    return np.where(mask, np.maximum(d, .2), 0)
+    lo, hi = np.percentile(ink[mask], 5), np.percentile(ink[mask], 99)
+    d = np.clip((ink - lo) / (hi - lo), 0, 1) ** 0.7
+    return np.where(mask, np.maximum(d, .22), 0)
 
 def silhouette():
     random.seed(7)

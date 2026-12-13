@@ -10,21 +10,11 @@
 
 <img src="assets/stack.svg" alt="Technical expertise: Machine Learning: Scikit-learn, XGBoost, Pandas, NumPy, PCA, Random Forest, Feature Engineering, Predictive Modeling; Generative AI & LLM Engineering: LangChain, LangGraph, LlamaIndex, OpenAI, Gemini, Claude, Ollama, LoRA, PEFT, Fine-Tuning; RAG & Agentic Systems: RAG, Agentic RAG, FAISS, ChromaDB, Pinecone, Weaviate, pgvector, BM25, Reranking; Model & LLM Evaluation: RAGAS, Langfuse, LLM-as-a-Judge, Precision@K, Recall@K, MRR, NDCG, ROC-AUC; Deep Learning & Computer Vision: PyTorch, TensorFlow, Keras, Hugging Face, OpenCV, YOLO, RF-DETR, ONNX, MMPose, DINOv2, ByteTrack; Backend & API Development: FastAPI, Django, Flask, Django REST Framework, SQLAlchemy, Celery, WebSockets, JWT, OAuth2, Pytest; Databases & Data Management: PostgreSQL, MySQL, SQLite, MongoDB, Redis, SQL, Query Optimization; MLOps, DevOps & Cloud: MLflow, Docker, CI/CD, AWS, Git, GitHub, Render, Model Deployment; Programming Languages: Python, SQL, TypeScript, JavaScript, React" width="100%">
 
-<img src="assets/h-projects.svg" alt="Projects" width="100%">
+<img src="assets/pipeline.svg" alt="How I build: Ingest with Pandas and PostgreSQL, Train with PyTorch, LoRA and PEFT, Retrieve with FAISS, pgvector and BM25, Evaluate with RAGAS and Langfuse, Ship with FastAPI, Docker and MLflow." width="100%">
 
-<a href="https://github.com/abdullahmran-101/CareerOS-AI"><img src="assets/repo-1.svg" alt="CareerOS AI: Career intelligence · RAG" width="100%"></a>
+<img src="assets/projects.svg" alt="Projects: CareerOS AI; HealMatrix AI; Cheatify; AgentFlow AI; Research Forge AI; VITA; IntelliFall AI; MalVision AI; Pocho AI; QuickByte AI; WhatsAgent AI; Quantifier AI; FraudShield AI; Hygiene AI; Missing-Field Detection; Footfall Counter — YOLO11 + ByteTrack" width="100%">
 
-<a href="https://github.com/abdullahmran-101/Heal-Matrix-AI"><img src="assets/repo-2.svg" alt="HealMatrix AI: Healthcare · Multimodal" width="100%"></a>
-
-<a href="https://github.com/abdullahmran-101/Cheatify-AI-Proctoring-System"><img src="assets/repo-3.svg" alt="Cheatify: Computer vision" width="100%"></a>
-
-<a href="https://github.com/abdullahmran-101/Agentflow-AI"><img src="assets/repo-4.svg" alt="AgentFlow AI: Agents · Automation" width="100%"></a>
-
-<a href="https://github.com/abdullahmran-101/Research-Forge-AI"><img src="assets/repo-5.svg" alt="Research Forge AI: RAG · Research" width="100%"></a>
-
-<img src="assets/more.svg" alt="More systems" width="100%">
-
-<a href="https://github.com/abdullahmran-101/Footfall-Counter-YOLO11-ByteTrack-Based-People-Counting"><img src="assets/footfall.svg" alt="Footfall Counter — YOLO11 + ByteTrack" width="100%"></a>
+<a href="https://github.com/abdullahmran-101/CareerOS-AI">CareerOS AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Heal-Matrix-AI">HealMatrix AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Cheatify-AI-Proctoring-System">Cheatify</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Agentflow-AI">AgentFlow AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Research-Forge-AI">Research Forge AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Footfall-Counter-YOLO11-ByteTrack-Based-People-Counting">Footfall Counter — YOLO11 + ByteTrack</a>
 
 <img src="assets/h-analytics.svg" alt="GitHub Analytics" width="100%">
 
