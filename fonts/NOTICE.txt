@@ -1,2 +1,0 @@
-IBM Plex Mono and Instrument Serif are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
-Text on the profile cards is converted to outlines at build time; the font files are only used by scripts/render_editor_cards.py.
