@@ -38,6 +38,8 @@ class Face:
 MONO = Face(FD / "IBMPlexMono-Regular.ttf")
 SERIF = Face(FD / "InstrumentSerif-Regular.ttf")
 DISP = Face(FD / "Anton-Regular.ttf")
+TITLE = Face(FD / "GoogleSansFlex-SemiBold.ttf")
+BODY = Face(FD / "Carlito-Regular.ttf")
 
 
 class C:
@@ -301,20 +303,31 @@ PAD = 56
 MUTED = "#8B949E"
 
 
+def fs(size):
+    """Body type runs a step larger than the nominal size for readability."""
+    return size * 1.18 if size < 20 else size
+
+
+class Section(C):
+    def text(s, x, y, t, size, fill, face=BODY, track=0, anchor="start"):
+        return super().text(x, y, t, fs(size) if face is BODY else size, fill, face, track, anchor)
+
+
 def card(h, label):
-    return C(W, h, label, bg=None)
+    return Section(W, h, label, bg=None)
 
 
 def heading(c, num, title, note):
     c.text(PAD, 50, num, 12, KEY, track=.12)
-    c.text(PAD, 88, title, 36, WH, SERIF)
+    c.text(PAD, 88, title, 30, WH, TITLE)
     c.text(W - PAD, 86, note, 11.5, MUTED, anchor="end", track=.04)
     c.rect(PAD, 108, W - 2 * PAD, 1, LN)
     c.rect(PAD, 107, 40, 3, KEY)
 
 
-def lines_of(t, size, maxw, face=MONO):
+def lines_of(t, size, maxw, face=BODY):
     out, cur = [], ""
+    size = fs(size) if face is BODY else size
     for word in t.split():
         trial = (cur + " " + word).strip()
         if face.width(trial, size) <= maxw or not cur: cur = trial
@@ -329,11 +342,11 @@ def about_card():
             ("SHIP", "APIs that are containerised, tracked and built to hold up outside the demo.")]
     colw, gap = 232, (W - 2 * PAD - 3 * 232) / 2
     body = [lines_of(t, 12, colw) for _, t in cols]
-    big = lines_of(lead, 28, W - 2 * PAD, SERIF)
+    big = lines_of(lead, 22, W - 2 * PAD, TITLE)
     y0 = 148 + len(big) * 34 + 18
     c = card(y0 + 28 + max(map(len, body)) * 20 + 46, "About: " + lead + " " + " ".join(t for _, t in cols))
     heading(c, "01", "About", "WHO I AM")
-    for i, ln in enumerate(big): c.text(PAD, 150 + i * 34, ln, 28, TXT, SERIF)
+    for i, ln in enumerate(big): c.text(PAD, 150 + i * 34, ln, 22, TXT, TITLE)
     for i, ((k, _), ls) in enumerate(zip(cols, body)):
         x = PAD + i * (colw + gap)
         c.rect(x, y0, colw, 1, LN)
@@ -349,38 +362,38 @@ def flow(names, size, maxw):
     """Wrap whole skill names into lines, separated by middots."""
     lines, cur = [], ""
     for name in names:
-        trial = f"{cur} \u00b7 {name}" if cur else name
-        if MONO.width(trial, size) <= maxw or not cur: cur = trial
+        trial = f"{cur}   \u00b7   {name}" if cur else name
+        if BODY.width(trial, fs(size)) <= maxw or not cur: cur = trial
         else: lines.append(cur); cur = name
     return lines + [cur]
 
 
 def stack_card():
-    gap, cols = 14, 3
-    tw = (W - 2 * PAD - gap * (cols - 1)) / cols
-    texts = [flow([i for i, _ in items], 11, tw - 36) for _, _, items in SKILLS]
-    heights = [128 + max(len(t) for t in texts[r:r + cols]) * 19 for r in range(0, len(SKILLS), cols)]
-    c = card(132 + sum(heights) + gap * (len(heights) - 1) + 30, "Technical expertise. " + "; ".join(f"{t}: " + ", ".join(i for i, _ in it) for _, t, it in SKILLS))
+    gap, size, lh = 18, 13, 27
+    half = (W - 2 * PAD - gap) / 2
+    widths = [half] * 8 + [W - 2 * PAD]
+    texts = [flow([i for i, _ in items], size, w - 48) for (_, _, items), w in zip(SKILLS, widths)]
+    rows = [range(r, min(r + 2, 9)) for r in range(0, 9, 2)]
+    heights = [136 + max(len(texts[k]) for k in row) * lh for row in rows]
+    c = card(132 + sum(heights) + gap * (len(rows) - 1) + 30, "Technical expertise. " + "; ".join(f"{t}: " + ", ".join(i for i, _ in it) for _, t, it in SKILLS))
     heading(c, "02", "Technical Expertise", "NINE DISCIPLINES")
     y = 132
-    for r, th in enumerate(heights):
-        for col_i in range(cols):
-            k = r * cols + col_i
-            x = PAD + col_i * (tw + gap)
-            c.frame(x, y, tw, th, LN, 12, 1, BK)
-            c.text(x + 18, y + 27, f"{k+1:02d}", 10.5, KEY, track=.12)
-            c.text(x + 18, y + 55, SHORT[k], 22, WH, SERIF)
+    for row, th in zip(rows, heights):
+        for col_i, k in enumerate(row):
+            x, tw = PAD + col_i * (half + gap), widths[k]
+            c.frame(x, y, tw, th, LN, 14, 1, BK)
+            c.text(x + 24, y + 40, SHORT[k], 20, WH, TITLE)
             slugs = list(dict.fromkeys(sl for _, sl in SKILLS[k][2] if sl))[:6]
             if len(slugs) > 1:
-                for j, sl in enumerate(slugs): brand(c, sl, x + 18 + j * 31, y + 72, 19, col(BRAND[sl]))
+                for j, sl in enumerate(slugs): brand(c, sl, x + 24 + j * 38, y + 62, 22, col(BRAND[sl]))
             elif SKILLS[k][0] == "03":      # retrieval: magnifier over documents
-                c.spath(f"M{n(x+19)} {n(y+73)}h13v17h-13z M{n(x+22)} {n(y+78)}h7 M{n(x+22)} {n(y+82)}h7", KEY, 1.4)
-                c.circle(x + 46, y + 80, 6.5, "none", KEY, 1.6)
-                c.spath(f"M{n(x+51)} {n(y+85)}l5 5", KEY, 1.8)
+                c.spath(f"M{n(x+25)} {n(y+63)}h15v20h-15z M{n(x+29)} {n(y+69)}h7 M{n(x+29)} {n(y+74)}h7", KEY, 1.5)
+                c.circle(x + 57, y + 71, 7.5, "none", KEY, 1.8)
+                c.spath(f"M{n(x+63)} {n(y+77)}l6 6", KEY, 2)
             else:                           # evaluation: rising bars
-                for j, h in enumerate((7, 11, 15, 19)): c.rect(x + 19 + j * 9, y + 91 - h, 5, h, KEY, 1.5)
-            c.rect(x + 18, y + 106, tw - 36, 1, LN)
-            for j, ln in enumerate(texts[k]): c.text(x + 18, y + 129 + j * 19, ln, 11, TXT)
+                for j, h in enumerate((8, 13, 17, 22)): c.rect(x + 25 + j * 11, y + 84 - h, 6, h, KEY, 1.5)
+            c.rect(x + 24, y + 104, tw - 48, 1, LN)
+            for j, ln in enumerate(texts[k]): c.text(x + 24, y + 135 + j * lh, ln, size, TXT)
         y += th + gap
     return c
 
@@ -399,7 +412,7 @@ def pipeline_card():
     for i, ((title, stack), x) in enumerate(zip(PIPE, xs)):
         c.circle(x, 146, 9, PN, KEY, 1.5)
         c.circle(x, 146, 3, KEY)
-        c.text(x, 190, title, 24, WH, SERIF, anchor="middle")
+        c.text(x, 190, title, 19, WH, TITLE, anchor="middle")
         for j, ln in enumerate(stack): c.text(x, 214 + j * 18, ln, 11.5, MUTED, anchor="middle")
     return c
 
@@ -433,9 +446,9 @@ LINKEDIN = "M4 0h16a4 4 0 014 4v16a4 4 0 01-4 4H4a4 4 0 01-4-4V4a4 4 0 014-4zm1 
 def button(label, d, colour):
     c = C(172, 44, label, bg=None)
     c.frame(0, 0, 172, 44, LN, 10, 1, PN)
-    x = (172 - 18 - 12 - MONO.width(label, 13, .04)) / 2
+    x = (172 - 18 - 12 - BODY.width(label, 17)) / 2
     c.p.append(f'<path transform="translate({n(x)} 13) scale(.75)" d="{d}" fill="{colour}" fill-rule="evenodd"/>')
-    c.text(x + 30, 27, label, 13, TXT, track=.04)
+    c.text(x + 30, 28, label, 17, TXT, BODY)
     return c.render()
 
 

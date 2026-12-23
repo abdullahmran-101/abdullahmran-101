@@ -5,7 +5,7 @@ With no token it writes an empty placeholder so the README image never breaks.""
 import json, os, sys, urllib.request, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import C, W, SERIF, LN, DOT, WH, KEY, SZ, OUT, USER, PAD, MUTED, card, heading, page, about_card, stack_card, pipeline_card, contact_card
+from build import C, W, SERIF, LN, DOT, WH, KEY, SZ, OUT, USER, PAD, MUTED, card, heading, page, about_card, stack_card, pipeline_card, contact_card, TITLE
 
 LEVELS = {"NONE": "#161B22", "FIRST_QUARTILE": "#0E4429", "SECOND_QUARTILE": "#006D32", "THIRD_QUARTILE": "#26A641", "FOURTH_QUARTILE": "#39D353"}
 Q = """query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}"""
@@ -59,7 +59,7 @@ def render(total, weeks, placeholder=False):
                  (f"{best} days", "LONGEST STREAK"), (str(max(d["contributionCount"] for d in days)), "BEST DAY")]
         for i, (v, k) in enumerate(items):
             x = PAD + i * (W - 2 * PAD) / 4
-            c.text(x, y + 46, v, 32, WH, SERIF); c.text(x, y + 68, k, 10.5, MUTED, track=.12)
+            c.text(x, y + 46, v, 28, WH, TITLE); c.text(x, y + 68, k, 10.5, MUTED, track=.12)
     return c
 
 
