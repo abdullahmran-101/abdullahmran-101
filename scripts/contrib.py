@@ -5,7 +5,7 @@ With no token it writes an empty placeholder so the README image never breaks.""
 import json, os, sys, urllib.request, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import C, W, MONO, DISP, BG2, PN, LN, KEY, VAL, TXT, DOT, GRN, WH, hdr, SZ, ADV, OUT, USER
+from build import C, W, SERIF, LN, DOT, WH, KEY, SZ, OUT, USER, PAD, MUTED, card, heading
 
 LEVELS = {"NONE": "#161B22", "FIRST_QUARTILE": "#0E4429", "SECOND_QUARTILE": "#006D32", "THIRD_QUARTILE": "#26A641", "FOURTH_QUARTILE": "#39D353"}
 Q = """query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}"""
@@ -33,39 +33,33 @@ def streaks(days):
 
 
 def render(total, weeks, placeholder=False):
-    pad, step, cell = 44, 14.4, 11.4
-    top = 96
-    H = top + 7 * step + 78
-    c = C(W, H, "Contribution graph" + (" (updates daily)" if placeholder else f": {total} contributions in the last year"), bg=BG2)
-    c.frame(24, 14, W - 48, H - 28, LN, 14, 1, PN)
-    hdr(c, "Contributions", "updates daily · GitHub Actions" if placeholder else f"{total} in the last year")
-    x0 = pad + 6
-    last_m = None
+    step = (W - 2 * PAD) / max(len(weeks), 53)
+    cell, top = step - 3.2, 144
+    H = int(top + 7 * step + 128)
+    c = card(H, "Contribution graph" + (" (updates daily)" if placeholder else f": {total} contributions in the last year"))
+    heading(c, "04", "Contributions", "LAST 12 MONTHS")
+    last_m, last_x = None, -99
     for wi, wk in enumerate(weeks):
-        x = x0 + wi * step
-        m0 = c.mark()
-        for di, day in enumerate(wk["contributionDays"]):
-            c.rect(x, top + day_idx(day) * step, cell, cell, LEVELS[day["contributionLevel"]], 2.5)
-        c.reveal(m0, wi * .03)
+        x = PAD + wi * step
+        for day in wk["contributionDays"]:
+            lv = day["contributionLevel"]
+            c.rect(x, top + day_idx(day) * step, cell, cell, "#21262D" if lv == "NONE" else LEVELS[lv], 2.5)
         mon = dt.date.fromisoformat(wk["contributionDays"][0]["date"]).strftime("%b")
-        if mon != last_m and wi < len(weeks) - 2:
-            c.text(x, top - 10, mon.upper(), 10, DOT); last_m = mon
-    y2 = top + 7 * step + 34
-    days = [d for wk in weeks for d in wk["contributionDays"]]
+        if mon != last_m:
+            if x - last_x > 34 and wi < len(weeks) - 2: c.text(x, top - 10, mon.upper(), 10, MUTED); last_x = x
+            last_m = mon
+    y = top + 7 * step + 20
+    c.rect(PAD, y, W - 2 * PAD, 1, LN)
     if placeholder:
-        c.text(pad, y2, "Run the Contributions workflow once (Actions tab) to fill this in.", SZ, DOT)
+        c.text(PAD, y + 40, "Run the Contributions workflow once (Actions tab) to fill this in.", SZ, MUTED)
     else:
-        best, now = streaks(days)
-        busiest = max(days, key=lambda d: d["contributionCount"])
-        items = [("total", str(total)), ("current streak", f"{now} d"), ("longest streak", f"{best} d"), ("best day", str(busiest["contributionCount"]))]
-        x = pad
-        for k, v in items:
-            w1 = c.text(x, y2, k + ":", SZ, KEY); w2 = c.text(x + w1 + ADV, y2, v, SZ, VAL); x += w1 + w2 + ADV * 4
-    lx = W - pad
-    for lv in reversed(list(LEVELS.values())):
-        lx -= 15; c.rect(lx, y2 - 11, 11.4, 11.4, lv, 2.5)
-    lx -= 8; c.text(lx, y2 - 1, "more", 10, DOT, anchor="end")
-    c.text(pad + 0, y2 + 0, "", 1, DOT)
+        days = [d for wk in weeks for d in wk["contributionDays"]]
+        best, _ = streaks(days)
+        items = [(str(total), "CONTRIBUTIONS"), (str(sum(d["contributionCount"] > 0 for d in days)), "ACTIVE DAYS"),
+                 (f"{best} days", "LONGEST STREAK"), (str(max(d["contributionCount"] for d in days)), "BEST DAY")]
+        for i, (v, k) in enumerate(items):
+            x = PAD + i * (W - 2 * PAD) / 4
+            c.text(x, y + 46, v, 32, WH, SERIF); c.text(x, y + 68, k, 10.5, MUTED, track=.12)
     return c.render()
 
 

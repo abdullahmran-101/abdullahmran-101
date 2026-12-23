@@ -12,16 +12,6 @@
 
 <img src="assets/pipeline.svg" alt="How I build: Ingest with Pandas and PostgreSQL, Train with PyTorch, LoRA and PEFT, Retrieve with FAISS, pgvector and BM25, Evaluate with RAGAS and Langfuse, Ship with FastAPI, Docker and MLflow." width="100%">
 
-<img src="assets/projects.svg" alt="Projects: CareerOS AI; HealMatrix AI; Cheatify; AgentFlow AI; Research Forge AI; VITA; IntelliFall AI; MalVision AI; Pocho AI; QuickByte AI; WhatsAgent AI; Quantifier AI; FraudShield AI; Hygiene AI; Missing-Field Detection; Footfall Counter — YOLO11 + ByteTrack" width="100%">
-
-<a href="https://github.com/abdullahmran-101/CareerOS-AI">CareerOS AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Heal-Matrix-AI">HealMatrix AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Cheatify-AI-Proctoring-System">Cheatify</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Agentflow-AI">AgentFlow AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Research-Forge-AI">Research Forge AI</a> &nbsp;·&nbsp; <a href="https://github.com/abdullahmran-101/Footfall-Counter-YOLO11-ByteTrack-Based-People-Counting">Footfall Counter — YOLO11 + ByteTrack</a>
-
-<img src="assets/h-analytics.svg" alt="GitHub Analytics" width="100%">
-
-<img src="https://github-readme-stats.vercel.app/api?username=abdullahmran-101&show_icons=true&bg_color=0D1117&title_color=F0883E&icon_color=F0883E&text_color=79C0FF&border_color=30363D&hide_border=false" alt="GitHub stats for abdullahmran-101" width="49%"><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=abdullahmran-101&layout=compact&bg_color=0D1117&title_color=F0883E&icon_color=F0883E&text_color=79C0FF&border_color=30363D&hide_border=false" alt="Most used languages" width="49%">
-
-<img src="https://streak-stats.demolab.com?user=abdullahmran-101&background=0D1117&ring=F0883E&fire=F0883E&currStreakLabel=F0883E&currStreakNum=79C0FF&sideLabels=79C0FF&sideNums=79C0FF&dates=6E7681&stroke=30363D&border=30363D" alt="GitHub streak stats" width="98%">
-
 <img src="assets/contributions.svg" alt="Contribution graph for abdullahmran-101, generated daily" width="100%">
 
 <img src="assets/contact.svg" alt="Contact details" width="100%">
