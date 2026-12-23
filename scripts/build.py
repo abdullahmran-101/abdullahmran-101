@@ -302,9 +302,7 @@ MUTED = "#8B949E"
 
 
 def card(h, label):
-    c = C(W, h, label, bg=BG2)
-    c.frame(24, 12, W - 48, h - 24, LN, 16, 1, PN)
-    return c
+    return C(W, h, label, bg=None)
 
 
 def heading(c, num, title, note):
@@ -341,33 +339,50 @@ def about_card():
         c.rect(x, y0, colw, 1, LN)
         c.text(x, y0 + 26, k, 12, KEY, track=.14)
         for j, ln in enumerate(ls): c.text(x, y0 + 52 + j * 20, ln, 12, MUTED)
-    return c.render()
+    return c
 
 
 SHORT = ["Machine Learning", "Generative AI & LLMs", "RAG & Agents", "Evaluation", "Vision & Deep Learning", "Backend & APIs", "Data & Databases", "MLOps & Cloud", "Languages"]
 
 
+def flow(names, size, maxw):
+    """Wrap whole skill names into lines, separated by middots."""
+    lines, cur = [], ""
+    for name in names:
+        trial = f"{cur} \u00b7 {name}" if cur else name
+        if MONO.width(trial, size) <= maxw or not cur: cur = trial
+        else: lines.append(cur); cur = name
+    return lines + [cur]
+
+
 def stack_card():
-    left, right = 272, W - PAD
-    rows, y = [], 128
-    for (idx, title, items), short in zip(SKILLS, SHORT):
-        x, ly, placed = left, 0, []
-        for name, slug in items:
-            w = MONO.width(name, 11.5) + (38 if slug else 22)
-            if x + w > right: x, ly = left, ly + 34
-            placed.append((x, ly, w, name, slug)); x += w + 8
-        rows.append((short, y, ly + 58, placed)); y += ly + 58
-    c = card(y + 28, "Technical expertise. " + "; ".join(f"{t}: " + ", ".join(i for i, _ in it) for _, t, it in SKILLS))
+    gap, cols = 14, 3
+    tw = (W - 2 * PAD - gap * (cols - 1)) / cols
+    texts = [flow([i for i, _ in items], 11, tw - 36) for _, _, items in SKILLS]
+    heights = [128 + max(len(t) for t in texts[r:r + cols]) * 19 for r in range(0, len(SKILLS), cols)]
+    c = card(132 + sum(heights) + gap * (len(heights) - 1) + 30, "Technical expertise. " + "; ".join(f"{t}: " + ", ".join(i for i, _ in it) for _, t, it in SKILLS))
     heading(c, "02", "Technical Expertise", "NINE DISCIPLINES")
-    for k, (short, y, h, placed) in enumerate(rows):
-        c.text(PAD, y + 31, short, 12.5, WH)
-        for x, ly, w, name, slug in placed:
-            cy = y + 13 + ly
-            c.frame(x, cy, w, 28, LN, 7, 1, BK)
-            if slug: brand(c, slug, x + 10, cy + 7, 14, col(BRAND[slug]))
-            c.text(x + (30 if slug else 11), cy + 18, name, 11.5, TXT)
-        if k < len(rows) - 1: c.rect(PAD, y + h - 1, W - 2 * PAD, 1, LN)
-    return c.render()
+    y = 132
+    for r, th in enumerate(heights):
+        for col_i in range(cols):
+            k = r * cols + col_i
+            x = PAD + col_i * (tw + gap)
+            c.frame(x, y, tw, th, LN, 12, 1, BK)
+            c.text(x + 18, y + 27, f"{k+1:02d}", 10.5, KEY, track=.12)
+            c.text(x + 18, y + 55, SHORT[k], 22, WH, SERIF)
+            slugs = list(dict.fromkeys(sl for _, sl in SKILLS[k][2] if sl))[:6]
+            if len(slugs) > 1:
+                for j, sl in enumerate(slugs): brand(c, sl, x + 18 + j * 31, y + 72, 19, col(BRAND[sl]))
+            elif SKILLS[k][0] == "03":      # retrieval: magnifier over documents
+                c.spath(f"M{n(x+19)} {n(y+73)}h13v17h-13z M{n(x+22)} {n(y+78)}h7 M{n(x+22)} {n(y+82)}h7", KEY, 1.4)
+                c.circle(x + 46, y + 80, 6.5, "none", KEY, 1.6)
+                c.spath(f"M{n(x+51)} {n(y+85)}l5 5", KEY, 1.8)
+            else:                           # evaluation: rising bars
+                for j, h in enumerate((7, 11, 15, 19)): c.rect(x + 19 + j * 9, y + 91 - h, 5, h, KEY, 1.5)
+            c.rect(x + 18, y + 106, tw - 36, 1, LN)
+            for j, ln in enumerate(texts[k]): c.text(x + 18, y + 129 + j * 19, ln, 11, TXT)
+        y += th + gap
+    return c
 
 
 PIPE = [("Ingest", ["Pandas", "PostgreSQL"]), ("Train", ["PyTorch", "LoRA · PEFT"]), ("Retrieve", ["FAISS · BM25", "pgvector"]),
@@ -386,7 +401,7 @@ def pipeline_card():
         c.circle(x, 146, 3, KEY)
         c.text(x, 190, title, 24, WH, SERIF, anchor="middle")
         for j, ln in enumerate(stack): c.text(x, 214 + j * 18, ln, 11.5, MUTED, anchor="middle")
-    return c.render()
+    return c
 
 
 def contact_card():
@@ -397,16 +412,39 @@ def contact_card():
         x, y = PAD + (i % 2) * 400, 146 + (i // 2) * 58
         c.text(x, y, k, 11, KEY, track=.14); c.text(x, y + 24, v, 13.5, TXT)
     c.text(PAD, 266, "Lahore, Pakistan  \u00b7  Working remotely", 11.5, MUTED)
+    return c
+
+
+def page(sections):
+    """Stack the sections inside a single panel, divided only by space."""
+    y, parts, labels = 14, [], []
+    for c in sections:
+        parts.append(f'<g transform="translate(0 {n(y)})">' + "".join(c.p) + "</g>")
+        labels.append(c.label); y += c.h - 8
+    out = C(W, y + 26, " ".join(labels), bg=BG2)
+    out.frame(24, 14, W - 48, y, LN, 16, 1, PN)
+    out.p += parts
+    return out.render()
+
+
+LINKEDIN = "M4 0h16a4 4 0 014 4v16a4 4 0 01-4 4H4a4 4 0 01-4-4V4a4 4 0 014-4zm1 9.5V19h3V9.5zM6.5 5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6zM10.5 9.5V19h3v-5c0-2.6 3-2.8 3 0v5h3v-6c0-4.3-4.6-4.2-6-2V9.5z"
+
+
+def button(label, d, colour):
+    c = C(172, 44, label, bg=None)
+    c.frame(0, 0, 172, 44, LN, 10, 1, PN)
+    x = (172 - 18 - 12 - MONO.width(label, 13, .04)) / 2
+    c.p.append(f'<path transform="translate({n(x)} 13) scale(.75)" d="{d}" fill="{colour}" fill-rule="evenodd"/>')
+    c.text(x + 30, 27, label, 13, TXT, track=.04)
     return c.render()
 
 
 def main():
     OUT.mkdir(exist_ok=True)
-    # profile.svg and the three pills are kept exactly as committed
-    cards = {"about": about_card(), "stack": stack_card(), "pipeline": pipeline_card(), "contact": contact_card()}
-    for name, svg in cards.items():
+    # profile.svg is kept exactly as committed; page.svg is written by contrib.py
+    for name, svg in {"btn-linkedin": button("LinkedIn", LINKEDIN, "#3B9BFF"), "btn-github": button("GitHub", icon_d("github"), "#E6EDF3"),
+                      "btn-email": button("Email", icon_d("gmail"), "#F0883E")}.items():
         audit(svg, name); (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
-    print("cards:", len(cards))
 
 
 if __name__ == "__main__":

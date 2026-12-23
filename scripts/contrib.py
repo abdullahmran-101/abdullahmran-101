@@ -5,7 +5,7 @@ With no token it writes an empty placeholder so the README image never breaks.""
 import json, os, sys, urllib.request, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import C, W, SERIF, LN, DOT, WH, KEY, SZ, OUT, USER, PAD, MUTED, card, heading
+from build import C, W, SERIF, LN, DOT, WH, KEY, SZ, OUT, USER, PAD, MUTED, card, heading, page, about_card, stack_card, pipeline_card, contact_card
 
 LEVELS = {"NONE": "#161B22", "FIRST_QUARTILE": "#0E4429", "SECOND_QUARTILE": "#006D32", "THIRD_QUARTILE": "#26A641", "FOURTH_QUARTILE": "#39D353"}
 Q = """query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}"""
@@ -60,7 +60,11 @@ def render(total, weeks, placeholder=False):
         for i, (v, k) in enumerate(items):
             x = PAD + i * (W - 2 * PAD) / 4
             c.text(x, y + 46, v, 32, WH, SERIF); c.text(x, y + 68, k, 10.5, MUTED, track=.12)
-    return c.render()
+    return c
+
+
+def compose(contrib):
+    return page([about_card(), stack_card(), pipeline_card(), contrib, contact_card()])
 
 
 def day_idx(day):
@@ -74,18 +78,18 @@ def placeholder_weeks():
 
 def main():
     token, user = os.environ.get("GITHUB_TOKEN"), os.environ.get("GH_USER", USER)
-    target = OUT / "contributions.svg"
+    target = OUT / "page.svg"
     if os.environ.get("CONTRIB_DEMO"):                    # local layout test only
         import random; random.seed(3); wk = placeholder_weeks()
         for w in wk:
             for d in w["contributionDays"]:
                 n = random.choice([0, 0, 0, 1, 2, 4, 7, 12]); d["contributionCount"] = n
                 d["contributionLevel"] = list(LEVELS)[0 if n == 0 else 1 if n < 2 else 2 if n < 4 else 3 if n < 8 else 4]
-        target = Path(os.environ["CONTRIB_DEMO"]); svg = render(sum(d["contributionCount"] for w in wk for d in w["contributionDays"]), wk)
+        target = Path(os.environ["CONTRIB_DEMO"]); svg = compose(render(sum(d["contributionCount"] for w in wk for d in w["contributionDays"]), wk))
     elif token:
-        total, weeks = fetch(user, token); svg = render(total, weeks)
+        total, weeks = fetch(user, token); svg = compose(render(total, weeks))
     else:
-        svg = render(0, placeholder_weeks(), True)
+        svg = compose(render(0, placeholder_weeks(), True))
     target.write_text(svg, encoding="utf-8"); print("wrote", target)
 
 
